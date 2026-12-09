@@ -1,19 +1,25 @@
 package com.loop54.http;
 
+import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.loop54.Loop54Settings;
 import com.loop54.exceptions.EngineNotReachableException;
 import com.loop54.exceptions.EngineStatusCodeException;
 import com.loop54.model.request.Request;
 import com.loop54.model.response.Response;
+import com.loop54.user.UserDevice;
 import com.loop54.user.UserMetaData;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,6 +56,46 @@ class RequestManagerTest {
             assertEquals("127.0.0.1", hoster.calledHeaders.get(Headers.IP_ADDRESS).get(0));
             assertNotNull(response.customData);
             assertTrue(response.customData.isEmpty());
+        }
+    }
+
+    // The expected values are spelled out on purpose: they are KPI vocabulary, so renaming
+    // an enum constant must make this test fail instead of silently changing the header value.
+    @ParameterizedTest
+    @CsvSource({
+            "DESKTOP, desktop",
+            "MOBILE, mobile",
+            "UNKNOWN, unknown"
+    })
+    void userDeviceHeaderIsSent(final UserDevice userDevice, final String expectedHeaderValue) throws Exception {
+        final var hoster = setupHoster("{\"customData\": {}}", 200);
+
+        final var settings = new Loop54Settings("http://localhost:" + hoster.port, null, false, 1000);
+        try (final IRequestManager manager = new RequestManager(settings)) {
+            final var metaData = new UserMetaData("User.Name");
+            metaData.userDevice = userDevice;
+
+            manager.callEngineAsync("whatever", new Request(), metaData, Response.class).get();
+
+            hoster.stop();
+
+            assertEquals(List.of(expectedHeaderValue), hoster.calledHeaders.get(Headers.USER_DEVICE));
+        }
+    }
+
+    @Test
+    void userDeviceHeaderIsOmittedWhenNotSet() throws Exception {
+        final var hoster = setupHoster("{\"customData\": {}}", 200);
+
+        final var settings = new Loop54Settings("http://localhost:" + hoster.port, null, false, 1000);
+        try (final IRequestManager manager = new RequestManager(settings)) {
+            final var metaData = new UserMetaData("User.Name");
+
+            manager.callEngineAsync("whatever", new Request(), metaData, Response.class).get(5, TimeUnit.SECONDS);
+
+            hoster.stop();
+
+            assertNull(hoster.calledHeaders.get(Headers.USER_DEVICE));
         }
     }
 

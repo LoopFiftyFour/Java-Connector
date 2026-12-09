@@ -26,6 +26,7 @@ import org.apache.hc.core5.util.Timeout;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 /** Handles the request to the Loop54 API. This can be used as a singleton. */
@@ -157,6 +158,10 @@ public class RequestManager implements IRequestManager {
         addHeaderIfNotNull(httpPost, Headers.IP_ADDRESS, request.userMetaData.ipAddress);
         addHeaderIfNotNull(httpPost, Headers.USER_AGENT, request.userMetaData.userAgent);
         addHeaderIfNotNull(httpPost, Headers.REFERER, request.userMetaData.referer);
+		if(request.userMetaData.userDevice != null) {
+			httpPost.addHeader(Headers.USER_DEVICE, request.userMetaData.userDevice.name().toLowerCase(Locale.ROOT));
+		}
+
     }
 
     private void addHeaderIfNotNull(HttpPost httpPost, String headerName, String headerValue) {

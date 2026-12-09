@@ -42,6 +42,9 @@ public class UserMetaData {
     /** The Referer(sic) header from the end-user. If not set it will later be set to the Referer provided by the IRemoteClientInfo. */
     public String referer;
 
+    /** Device of the end-user. If not set, it can be inferred from the user-agent. */
+    public UserDevice userDevice;
+
     private static boolean isNullOrEmpty(String s) {
         return s == null || s.isEmpty();
     }
@@ -61,6 +64,10 @@ public class UserMetaData {
         if (isNullOrEmpty(referer))
             referer = clientInfo.getReferrer();
     }
+
+	public void setUserDevice(final UserDevice userDevice) {
+		this.userDevice = userDevice;
+	}
 
     private void assertUserIdNotNull() {
         if (isNullOrEmpty(userId))
