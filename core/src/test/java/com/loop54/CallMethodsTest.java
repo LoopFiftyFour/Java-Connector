@@ -47,7 +47,7 @@ class CallMethodsTest {
 
     private UserMetaData createMetaData() {
         final var metaData = new UserMetaData("testUser");
-        metaData.ipAddress = "0.0.0.0";
+        metaData.setIpAddress("0.0.0.0");
         return metaData;
     }
 

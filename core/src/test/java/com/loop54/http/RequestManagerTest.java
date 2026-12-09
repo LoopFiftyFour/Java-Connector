@@ -41,9 +41,9 @@ class RequestManagerTest {
         final var settings = new Loop54Settings("http://localhost:" + hoster.port, null, false, 1000);
         try (final IRequestManager manager = new RequestManager(settings)) {
             final var metaData = new UserMetaData("User.Name");
-            metaData.referer = "https://www.loop54.com";
-            metaData.userAgent = "LoopBrowser";
-            metaData.ipAddress = "127.0.0.1";
+            metaData.setReferer("https://www.loop54.com");
+            metaData.setUserAgent("LoopBrowser");
+            metaData.setIpAddress("127.0.0.1");
 
             final var response = manager.callEngineAsync("whatever", new Request(), metaData, Response.class).get();
 
@@ -73,7 +73,7 @@ class RequestManagerTest {
         final var settings = new Loop54Settings("http://localhost:" + hoster.port, null, false, 1000);
         try (final IRequestManager manager = new RequestManager(settings)) {
             final var metaData = new UserMetaData("User.Name");
-            metaData.userDevice = userDevice;
+            metaData.setUserDevice(userDevice);
 
             manager.callEngineAsync("whatever", new Request(), metaData, Response.class).get();
 

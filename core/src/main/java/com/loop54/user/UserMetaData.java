@@ -30,20 +30,38 @@ public class UserMetaData {
      * An unique identifier of the end-user. DO NOT set this to a placeholder string. If it's not set it'll be automatically
      * set to a random GUID when making the request and a cookie will be stored to the IRemoteClientInfo provided in the
      * request so that we may identify the user later.
+	 *
+	 * @deprecated Use {@link #getUserId()} / {@link #setUserId(String)}. Will become private in a future version.
      */
+	@Deprecated(since = "6.1.0")
     public String userId;
 
-    /** Ip address of the end-user. If not set it will later be set to the IP address provided by the IRemoteClientInfo. */
+    /**
+     * Ip address of the end-user. If not set it will later be set to the IP address provided by the IRemoteClientInfo.
+	 *
+	 * @deprecated Use {@link #getIpAddress()} / {@link #setIpAddress(String)}. Will become private in a future version.
+     */
+	@Deprecated(since = "6.1.0")
     public String ipAddress;
 
-    /** User-Agent header from the end-user. If not set it will later be set to the User-Agent provided by the IRemoteClientInfo. */
+    /**
+     * User-Agent header from the end-user. If not set it will later be set to the User-Agent provided by the IRemoteClientInfo.
+	 *
+	 * @deprecated Use {@link #getUserAgent()} / {@link #setUserAgent(String)}. Will become private in a future version.
+     */
+	@Deprecated(since = "6.1.0")
     public String userAgent;
 
-    /** The Referer(sic) header from the end-user. If not set it will later be set to the Referer provided by the IRemoteClientInfo. */
+    /**
+     * The Referer(sic) header from the end-user. If not set it will later be set to the Referer provided by the IRemoteClientInfo.
+	 *
+	 * @deprecated Use {@link #getReferer()} / {@link #setReferer(String)}. Will become private in a future version.
+     */
+	@Deprecated(since = "6.1.0")
     public String referer;
 
     /** Device of the end-user. If not set, it can be inferred from the user-agent. */
-    public UserDevice userDevice;
+    private UserDevice userDevice;
 
     private static boolean isNullOrEmpty(String s) {
         return s == null || s.isEmpty();
@@ -51,22 +69,66 @@ public class UserMetaData {
 
     public void setFromClientInfo(IRemoteClientInfo clientInfo) {
         if (isNullOrEmpty(userId))
-            userId = getOrAddUserIdCookie(clientInfo);
+			setUserId(getOrAddUserIdCookie(clientInfo));
 
         assertUserIdNotNull();
 
         if (isNullOrEmpty(ipAddress))
-            ipAddress = getRealIp(clientInfo);
+			setIpAddress(getRealIp(clientInfo));
 
         if (isNullOrEmpty(userAgent))
-            userAgent = clientInfo.getUserAgent();
+			setUserAgent(clientInfo.getUserAgent());
 
         if (isNullOrEmpty(referer))
-            referer = clientInfo.getReferrer();
+			setReferer(clientInfo.getReferrer());
     }
 
 	public void setUserDevice(final UserDevice userDevice) {
 		this.userDevice = userDevice;
+	}
+
+	public UserDevice getUserDevice() {
+		return userDevice;
+	}
+
+	/**
+	 * An unique identifier of the end-user. DO NOT set this to a placeholder string. If it's not set it'll be automatically
+	 * set to a random GUID when making the request and a cookie will be stored to the IRemoteClientInfo provided in the
+	 * request so that we may identify the user later.
+	 */
+	public void setUserId(final String userId) {
+		this.userId = userId;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	/** Ip address of the end-user. If not set it will later be set to the IP address provided by the IRemoteClientInfo. */
+	public void setIpAddress(final String ipAddress) {
+		this.ipAddress = ipAddress;
+	}
+
+	public String getIpAddress() {
+		return ipAddress;
+	}
+
+	/** User-Agent header from the end-user. If not set it will later be set to the User-Agent provided by the IRemoteClientInfo. */
+	public void setUserAgent(final String userAgent) {
+		this.userAgent = userAgent;
+	}
+
+	public String getUserAgent() {
+		return userAgent;
+	}
+
+	/** The Referer(sic) header from the end-user. If not set it will later be set to the Referer provided by the IRemoteClientInfo. */
+	public void setReferer(final String referer) {
+		this.referer = referer;
+	}
+
+	public String getReferer() {
+		return referer;
 	}
 
     private void assertUserIdNotNull() {

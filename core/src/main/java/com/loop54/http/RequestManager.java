@@ -154,12 +154,12 @@ public class RequestManager implements IRequestManager {
         httpPost.addHeader(VersionHeaders.API_VERSION_HEADER, VersionHeaders.API_VERSION);
         httpPost.addHeader(VersionHeaders.LIB_VERSION_HEADER, VersionHeaders.LIB_VERSION);
         addHeaderIfNotNull(httpPost, Headers.API_KEY, settings.getApiKey());
-        addHeaderIfNotNull(httpPost, Headers.USER_ID, request.userMetaData.userId);
-        addHeaderIfNotNull(httpPost, Headers.IP_ADDRESS, request.userMetaData.ipAddress);
-        addHeaderIfNotNull(httpPost, Headers.USER_AGENT, request.userMetaData.userAgent);
-        addHeaderIfNotNull(httpPost, Headers.REFERER, request.userMetaData.referer);
-		if(request.userMetaData.userDevice != null) {
-			httpPost.addHeader(Headers.USER_DEVICE, request.userMetaData.userDevice.name().toLowerCase(Locale.ROOT));
+        addHeaderIfNotNull(httpPost, Headers.USER_ID, request.userMetaData.getUserId());
+        addHeaderIfNotNull(httpPost, Headers.IP_ADDRESS, request.userMetaData.getIpAddress());
+        addHeaderIfNotNull(httpPost, Headers.USER_AGENT, request.userMetaData.getUserAgent());
+        addHeaderIfNotNull(httpPost, Headers.REFERER, request.userMetaData.getReferer());
+		if(request.userMetaData.getUserDevice() != null) {
+			httpPost.addHeader(Headers.USER_DEVICE, request.userMetaData.getUserDevice().name().toLowerCase(Locale.ROOT));
 		}
 
     }

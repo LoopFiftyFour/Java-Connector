@@ -48,7 +48,7 @@ class Loop54ClientTest {
         assertEquals("search", requestManager.calledAction);
         assertSame(search, requestManager.calledRequestData);
         assertNotNull(requestManager.calledMetaData);
-        assertNotNull(requestManager.calledMetaData.userId);
+        assertNotNull(requestManager.calledMetaData.getUserId());
     }
 
     @Test
@@ -74,7 +74,7 @@ class Loop54ClientTest {
         assertEquals("search", requestManager.calledAction);
         assertSame(search, requestManager.calledRequestData);
         assertNotNull(requestManager.calledMetaData);
-        assertEquals("test.user", requestManager.calledMetaData.userId);
+        assertEquals("test.user", requestManager.calledMetaData.getUserId());
     }
 
     @Test
@@ -107,9 +107,9 @@ class Loop54ClientTest {
         assertEquals(expectedAction, requestManager.calledAction);
         assertSame(request, requestManager.calledRequestData);
         assertNotNull(requestManager.calledMetaData);
-        assertEquals("test.user", requestManager.calledMetaData.userId);
-        assertEquals(remoteIp, requestManager.calledMetaData.ipAddress);
-        assertEquals(referer, requestManager.calledMetaData.referer);
-        assertEquals(userAgent, requestManager.calledMetaData.userAgent);
+        assertEquals("test.user", requestManager.calledMetaData.getUserId());
+        assertEquals(remoteIp, requestManager.calledMetaData.getIpAddress());
+        assertEquals(referer, requestManager.calledMetaData.getReferer());
+        assertEquals(userAgent, requestManager.calledMetaData.getUserAgent());
     }
 }
