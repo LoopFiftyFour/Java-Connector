@@ -1,16 +1,15 @@
 package com.loop54.user;
 
 import com.loop54.Utils;
-import com.loop54.exceptions.ClientInfoException;
 import com.loop54.exceptions.Loop54ArgumentException;
-import com.loop54.exceptions.Loop54Exception;
+import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDateTime;
 
 /**
  * Represents data about the end-user. Used by the search engine to personalize the shopping experience.
  * Use this class to override the default behaviour of the library. For instance if you want a custom
- * UserId based on a logged in user.
+ * UserId based on a logged-in user.
  */
 public class UserMetaData {
     public UserMetaData() { }
@@ -19,9 +18,10 @@ public class UserMetaData {
      * The unique id of the user. Could be used for overriding the default, random, cookie-stored identifier.
      * @param userId unique identifier of the current end-user. Used to connect behaviour.
      */
-    public UserMetaData(String userId) {
-        if (userId == null)
-            throw new IllegalArgumentException("User id was null");
+    public UserMetaData(final String userId) {
+        if (userId == null) {
+			throw new IllegalArgumentException("User id was null");
+        }
 
         this.userId = userId;
     }
@@ -61,32 +61,38 @@ public class UserMetaData {
     public String referer;
 
     /** Device of the end-user. If not set, it can be inferred from the user-agent. */
+	@Nullable
     private UserDevice userDevice;
 
     private static boolean isNullOrEmpty(String s) {
         return s == null || s.isEmpty();
     }
 
-    public void setFromClientInfo(IRemoteClientInfo clientInfo) {
-        if (isNullOrEmpty(userId))
+    public void setFromClientInfo(final IRemoteClientInfo clientInfo) {
+        if (isNullOrEmpty(userId)) {
 			setUserId(getOrAddUserIdCookie(clientInfo));
+        }
 
         assertUserIdNotNull();
 
-        if (isNullOrEmpty(ipAddress))
+        if (isNullOrEmpty(ipAddress)) {
 			setIpAddress(getRealIp(clientInfo));
+        }
 
-        if (isNullOrEmpty(userAgent))
+        if (isNullOrEmpty(userAgent)) {
 			setUserAgent(clientInfo.getUserAgent());
+        }
 
-        if (isNullOrEmpty(referer))
+        if (isNullOrEmpty(referer)) {
 			setReferer(clientInfo.getReferrer());
+        }
     }
 
-	public void setUserDevice(final UserDevice userDevice) {
+	public void setUserDevice(final @Nullable UserDevice userDevice) {
 		this.userDevice = userDevice;
 	}
 
+	@Nullable
 	public UserDevice getUserDevice() {
 		return userDevice;
 	}
@@ -132,23 +138,25 @@ public class UserMetaData {
 	}
 
     private void assertUserIdNotNull() {
-        if (isNullOrEmpty(userId))
-            throw new Loop54ArgumentException("UserId is null or empty. Make sure you've implemented the " + IRemoteClientInfo.class.getSimpleName() +
-                    " interface properly so that the cookie setting and getting works.");
+        if (isNullOrEmpty(userId)) {
+			throw new Loop54ArgumentException("UserId is null or empty. Make sure you've implemented the " + IRemoteClientInfo.class.getSimpleName() +
+					" interface properly so that the cookie setting and getting works.");
+        }
     }
 
-    private String getOrAddUserIdCookie(IRemoteClientInfo cookieAccessor) {
+    private String getOrAddUserIdCookie(final IRemoteClientInfo cookieAccessor) {
         String cookieValue = cookieAccessor.getCookie(USER_ID_COOKIE_KEY);
 
         if (isNullOrEmpty(cookieValue)) {
-            String newUserId = Utils.generateUserId();
+            final String newUserId = Utils.generateUserId();
             cookieAccessor.setCookie(USER_ID_COOKIE_KEY, newUserId, LocalDateTime.now().plusYears(1));
             cookieValue = cookieAccessor.getCookie(USER_ID_COOKIE_KEY);
 
-            if (!newUserId.equals(cookieValue))
-                throw new Loop54ArgumentException("The cookie with the name '" + USER_ID_COOKIE_KEY + "' (Value: '" + cookieValue + "') does not match the newly " +
-                        "generated userId '" + newUserId + "'. Make sure you've implemented the " + IRemoteClientInfo.class.getSimpleName() + " interface " +
-                        "properly so that the cookie setting and getting works.");
+            if (!newUserId.equals(cookieValue)) {
+				throw new Loop54ArgumentException("The cookie with the name '" + USER_ID_COOKIE_KEY + "' (Value: '" + cookieValue + "') does not match the newly " +
+						"generated userId '" + newUserId + "'. Make sure you've implemented the " + IRemoteClientInfo.class.getSimpleName() + " interface " +
+						"properly so that the cookie setting and getting works.");
+            }
         }
 
         return cookieValue;
@@ -157,9 +165,9 @@ public class UserMetaData {
     public static final String USER_ID_COOKIE_KEY = "Loop54User";
     public static final String PROXY_IP_HEADER_NAME = "X-Forwarded-For";
 
-    private String getRealIp(IRemoteClientInfo clientInfo) {
+    private String getRealIp(final IRemoteClientInfo clientInfo) {
         //behind proxy?
-        String forwarded = clientInfo.getRequestHeader(PROXY_IP_HEADER_NAME);
+        final String forwarded = clientInfo.getRequestHeader(PROXY_IP_HEADER_NAME);
 
         return isNullOrEmpty(forwarded) ? clientInfo.getRemoteIp() : forwarded;
     }

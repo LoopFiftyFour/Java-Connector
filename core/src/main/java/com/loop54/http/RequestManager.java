@@ -39,7 +39,7 @@ public class RequestManager implements IRequestManager {
         final UserMetaData userMetaData;
         final String apiKey;
 
-        RequestData(String action, String body, UserMetaData userMetaData, String apiKey) {
+        private RequestData(final String action, final String body, final UserMetaData userMetaData, final String apiKey) {
             this.action = action;
             this.body = body;
             this.userMetaData = userMetaData;
@@ -57,23 +57,27 @@ public class RequestManager implements IRequestManager {
     }
 
     /** @param settings The settings for this instance to use when calling Loop54. */
-    public RequestManager(Loop54Settings settings) {
-        if (settings == null)
-            throw new IllegalArgumentException("Settings was null");
+    public RequestManager(final Loop54Settings settings) {
+        if (settings == null) {
+			throw new IllegalArgumentException("Settings was null");
+        }
 
         this.settings = settings;
 
-		var connectionConfig = ConnectionConfig.custom()
-                .setConnectTimeout(Timeout.ofMilliseconds(settings.getRequestTimeoutMs()))
-                .build();
+		final var connectionConfig = ConnectionConfig
+							.custom()
+							.setConnectTimeout(Timeout.ofMilliseconds(settings.getRequestTimeoutMs()))
+							.build();
 
-		var connectionManager = PoolingHttpClientConnectionManagerBuilder.create()
-                .setDefaultConnectionConfig(connectionConfig)
-                .build();
+		final var connectionManager = PoolingHttpClientConnectionManagerBuilder
+							.create()
+							.setDefaultConnectionConfig(connectionConfig)
+							.build();
 
-        var requestConfig = RequestConfig.custom()
-                .setConnectionRequestTimeout(Timeout.ofMilliseconds(settings.getRequestTimeoutMs()))
-                .build();
+        final var requestConfig = RequestConfig
+							.custom()
+							.setConnectionRequestTimeout(Timeout.ofMilliseconds(settings.getRequestTimeoutMs()))
+							.build();
 
 		httpClient = HttpClients.custom()
                 .setConnectionManager(connectionManager)
@@ -82,23 +86,26 @@ public class RequestManager implements IRequestManager {
     }
 
     @Override
-    public <T extends Response> CompletableFuture<T> callEngineAsync(String action, Request requestData, UserMetaData metaData, Class<T> responseType) {
-        if (action == null)
-            throw new IllegalArgumentException("Action was null");
+    public <T extends Response> CompletableFuture<T> callEngineAsync(final String action, final Request requestData, final UserMetaData metaData, final Class<T> responseType) {
+        if (action == null) {
+			throw new IllegalArgumentException("Action was null");
+        }
 
-        if (requestData == null)
-            throw new IllegalArgumentException("Request data was null");
+        if (requestData == null) {
+			throw new IllegalArgumentException("Request data was null");
+        }
 
-        if (metaData == null)
-            throw new IllegalArgumentException("Metadata was null");
+        if (metaData == null) {
+			throw new IllegalArgumentException("Metadata was null");
+        }
 
-        CompletableFuture<T> future = new CompletableFuture<>();
+        final CompletableFuture<T> future = new CompletableFuture<>();
 
         CompletableFuture.runAsync(() -> {
             try {
-                RequestData request = new RequestData(action, Serializer.serialize(requestData), metaData, settings.getApiKey());
+                final RequestData request = new RequestData(action, Serializer.serialize(requestData), metaData, settings.getApiKey());
                 future.complete(makeHttpRequest(request, responseType));
-            } catch (Loop54Exception e) {
+            } catch (final Loop54Exception e) {
                 future.completeExceptionally(e);
             }
         });
@@ -106,50 +113,52 @@ public class RequestManager implements IRequestManager {
         return future;
     }
 
-    private <T extends Response> T makeHttpRequest(RequestData request, Class<T> responseType) throws Loop54Exception {
-        String endpoint = getValidatedEndpoint();
-        HttpPost httpPost = new HttpPost(endpoint + "/" + request.action);
+    private <T extends Response> T makeHttpRequest(final RequestData request, final Class<T> responseType) throws Loop54Exception {
+        final String endpoint = getValidatedEndpoint();
+        final HttpPost httpPost = new HttpPost(endpoint + "/" + request.action);
         setHeadersOnRequest(httpPost, request);
         httpPost.setEntity(new StringEntity(request.body, StandardCharsets.UTF_8));
 
-        HttpClientResponseHandler<ApiResponse> handler = response -> {
-			String content;
-			HttpEntity entity = response.getEntity();
+        final HttpClientResponseHandler<ApiResponse> handler = response -> {
+			final String content;
+			final HttpEntity entity = response.getEntity();
             try {
 				content = EntityUtils.toString(entity, StandardCharsets.UTF_8);
-            } catch (Exception e) {
+            } catch (final Exception e) {
                 // Wrapped in its own type, so an error while reading the body stays distinguishable from connection errors
                 throw new EntityReadException(e);
             }
             return new ApiResponse(response.getCode(), content);
         };
 
-        ApiResponse apiResponse;
+        final ApiResponse apiResponse;
         try {
             apiResponse = httpClient.execute(httpPost, handler);
-        } catch (EntityReadException e) {
+        } catch (final EntityReadException e) {
             throw new EngineNotReachableException("Failed to receive a response from the engine at '" + endpoint + "'", e);
-        } catch (IOException e) {
+        } catch (final IOException e) {
             throw new EngineNotReachableException("Could not make request to engine at '" + endpoint + "', you might have entered the wrong endpoint or there might " +
                     "be a firewall blocking outgoing port 80", e);
         }
 
-        if (apiResponse.statusCode / 100 == 2)
-            return Serializer.deserialize(apiResponse.content, responseType);
-        else
-            throw new EngineStatusCodeException(Serializer.deserialize(apiResponse.content, ErrorResponse.class).error);
+        if (apiResponse.statusCode / 100 == 2) {
+			return Serializer.deserialize(apiResponse.content, responseType);
+        } else {
+			throw new EngineStatusCodeException(Serializer.deserialize(apiResponse.content, ErrorResponse.class).error);
+        }
     }
 
     private String getValidatedEndpoint() {
-        String endpoint = Utils.fixEngineUrl(settings.getEndpoint());
+        final String endpoint = Utils.fixEngineUrl(settings.getEndpoint());
 
-        if (settings.getRequireHttps() && !Utils.urlIsHttps(endpoint))
-            throw new IllegalArgumentException("If 'requireHttps' is true the endpoint needs to use the protocol 'https'");
+        if (settings.getRequireHttps() && !Utils.urlIsHttps(endpoint)) {
+			throw new IllegalArgumentException("If 'requireHttps' is true the endpoint needs to use the protocol 'https'");
+        }
 
         return endpoint;
     }
 
-    private void setHeadersOnRequest(HttpPost httpPost, RequestData request) {
+    private void setHeadersOnRequest(final HttpPost httpPost, final RequestData request) {
         httpPost.setHeader(HttpHeaders.CONTENT_TYPE, "application/json");
         httpPost.addHeader(VersionHeaders.API_VERSION_HEADER, VersionHeaders.API_VERSION);
         httpPost.addHeader(VersionHeaders.LIB_VERSION_HEADER, VersionHeaders.LIB_VERSION);
@@ -164,9 +173,10 @@ public class RequestManager implements IRequestManager {
 
     }
 
-    private void addHeaderIfNotNull(HttpPost httpPost, String headerName, String headerValue) {
-        if (headerValue != null)
-            httpPost.addHeader(headerName, headerValue);
+    private void addHeaderIfNotNull(final HttpPost httpPost, final String headerName, final String headerValue) {
+        if (headerValue != null) {
+			httpPost.addHeader(headerName, headerValue);
+        }
     }
 
     /**
