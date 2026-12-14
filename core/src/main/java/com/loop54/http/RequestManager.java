@@ -167,10 +167,10 @@ public class RequestManager implements IRequestManager {
         addHeaderIfNotNull(httpPost, Headers.IP_ADDRESS, request.userMetaData.getIpAddress());
         addHeaderIfNotNull(httpPost, Headers.USER_AGENT, request.userMetaData.getUserAgent());
         addHeaderIfNotNull(httpPost, Headers.REFERER, request.userMetaData.getReferer());
-		if(request.userMetaData.getUserDevice() != null) {
-			httpPost.addHeader(Headers.USER_DEVICE, request.userMetaData.getUserDevice().name().toLowerCase(Locale.ROOT));
+		final var userDevice = request.userMetaData.getUserDevice();
+		if (userDevice != null) {
+			httpPost.addHeader(Headers.USER_DEVICE, userDevice.name().toLowerCase(Locale.ROOT));
 		}
-
     }
 
     private void addHeaderIfNotNull(final HttpPost httpPost, final String headerName, final String headerValue) {
