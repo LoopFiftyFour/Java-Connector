@@ -7,4 +7,5 @@ public class Headers {
     public static final String IP_ADDRESS = "user-ip";
     public static final String USER_AGENT = "user-useragent";
     public static final String REFERER = "user-referer";
+	public static final String USER_DEVICE = "user-device";
 }

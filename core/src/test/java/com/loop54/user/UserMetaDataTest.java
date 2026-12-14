@@ -31,9 +31,9 @@ public class UserMetaDataTest {
 
         meta.setFromClientInfo(clientInfo);
 
-        Assertions.assertEquals(remoteIp, meta.ipAddress);
-        Assertions.assertEquals(referer, meta.referer);
-        Assertions.assertEquals(userAgent, meta.userAgent);
+        Assertions.assertEquals(remoteIp, meta.getIpAddress());
+        Assertions.assertEquals(referer, meta.getReferer());
+        Assertions.assertEquals(userAgent, meta.getUserAgent());
     }
 
     @Test
@@ -54,9 +54,9 @@ public class UserMetaDataTest {
 
         meta.setFromClientInfo(clientInfo);
 
-        Assertions.assertEquals(proxyIp, meta.ipAddress);
-        Assertions.assertEquals(referer, meta.referer);
-        Assertions.assertEquals(userAgent, meta.userAgent);
+        Assertions.assertEquals(proxyIp, meta.getIpAddress());
+        Assertions.assertEquals(referer, meta.getReferer());
+        Assertions.assertEquals(userAgent, meta.getUserAgent());
     }
 
     @Test
@@ -77,10 +77,10 @@ public class UserMetaDataTest {
 
         meta.setFromClientInfo(clientInfo);
 
-        Assertions.assertEquals(remoteIp, meta.ipAddress);
-        Assertions.assertEquals(referer, meta.referer);
-        Assertions.assertEquals(userAgent, meta.userAgent);
-        Assertions.assertEquals(userId, meta.userId);
+        Assertions.assertEquals(remoteIp, meta.getIpAddress());
+        Assertions.assertEquals(referer, meta.getReferer());
+        Assertions.assertEquals(userAgent, meta.getUserAgent());
+        Assertions.assertEquals(userId, meta.getUserId());
     }
 
     @Test
@@ -98,12 +98,12 @@ public class UserMetaDataTest {
             @Override public String getUserAgent() { return userAgent; }
         };
 
-        meta.userId = userId;
+        meta.setUserId(userId);
         meta.setFromClientInfo(clientInfo);
 
-        Assertions.assertEquals(remoteIp, meta.ipAddress);
-        Assertions.assertEquals(referer, meta.referer);
-        Assertions.assertEquals(userAgent, meta.userAgent);
-        Assertions.assertEquals(userId, meta.userId);
+        Assertions.assertEquals(remoteIp, meta.getIpAddress());
+        Assertions.assertEquals(referer, meta.getReferer());
+        Assertions.assertEquals(userAgent, meta.getUserAgent());
+        Assertions.assertEquals(userId, meta.getUserId());
     }
 }

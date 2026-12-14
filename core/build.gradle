@@ -14,6 +14,8 @@ dependencies {
     implementation "com.fasterxml.jackson.core:jackson-databind:${versions.jackson}"
     implementation "com.fasterxml.jackson.core:jackson-annotations:${versions.jacksonAnnotations}"
     implementation "org.apache.httpcomponents.client5:httpclient5:${versions.httpClient}"
+    // Nullness annotations only: not bundled in the jars, and not needed at runtime by consumers.
+    compileOnly "org.jspecify:jspecify:${versions.jspecify}"
 }
 
 // If the archive name is changed, also adjust the 'checkRemoteArtifacts' task, so it checks for the correct artifact names.

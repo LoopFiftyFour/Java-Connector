@@ -4,10 +4,10 @@ Java Wrapper for Loop54 JSON V3 API
 ## How to install
 Either download any of these jars for the desired version and import them into you project:
 
-* [loop54-core-6.0.1.jar](https://static.loop54.com/lib/java/core/loop54-core-6.0.1.jar) - **Core** functionality **without** its dependencies
-* [loop54-core-all-6.0.1.jar](https://static.loop54.com/lib/java/core/loop54-core-all-6.0.1.jar) - **Core** functionality **with** all its dependencies 
-* [loop54-spring-6.0.1.jar](https://static.loop54.com/lib/java/spring/loop54-spring-6.0.1.jar) - **Core** functionality **plus Spring** specific implementation **without** its dependencies
-* [loop54-spring-all-6.0.1.jar](https://static.loop54.com/lib/java/spring/loop54-spring-all-6.0.1.jar) - **Core** functionality **plus Spring** specific implementation **with** all its dependencies
+* [loop54-core-6.1.0.jar](https://static.loop54.com/lib/java/core/loop54-core-6.1.0.jar) - **Core** functionality **without** its dependencies
+* [loop54-core-all-6.1.0.jar](https://static.loop54.com/lib/java/core/loop54-core-all-6.1.0.jar) - **Core** functionality **with** all its dependencies 
+* [loop54-spring-6.1.0.jar](https://static.loop54.com/lib/java/spring/loop54-spring-6.1.0.jar) - **Core** functionality **plus Spring** specific implementation **without** its dependencies
+* [loop54-spring-all-6.1.0.jar](https://static.loop54.com/lib/java/spring/loop54-spring-all-6.1.0.jar) - **Core** functionality **plus Spring** specific implementation **with** all its dependencies
 
 Or download the source and reference the core and spring modules and build it using gradle.
 
@@ -104,6 +104,21 @@ GetEntitiesByAttributeRequest getEntitiesByAttributeRequest
 ```
 
 `SuggestRequest` combines autocomplete query suggestions with search results in a single call.
+
+#### User-Device tracking for KPIs
+
+If you already know which device the shopper is using, you can pass it to the engine via the UserMetaData:
+
+```java
+UserMetaData metaData = new UserMetaData();
+metaData.setUserDevice(UserDevice.MOBILE);
+// ... more metaData setup
+SearchResponse response = loop54Client.search(Loop54Client.getRequestContainer(request, metaData));
+```
+
+The possible values are `DESKTOP`, `MOBILE` and `UNKNOWN`. Use `UNKNOWN` __ONLY__ when you have device detection in place,
+but it can't tell the device with confidence. If you have no device detection, or aren't sure, leave it unset: the engine
+then infers the device from the User-Agent, if one is available.
 
 ### But wait! I'm not using Spring
 There is still hope for you. If not using the above-mentioned frameworks you can implement some of the functionality 
